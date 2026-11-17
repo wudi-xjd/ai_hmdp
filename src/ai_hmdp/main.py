@@ -81,9 +81,13 @@ class AskResponse(BaseModel):
 @app.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest):
     try:
+        question = req.question.strip()
+        if not question:
+            return AskResponse(reply="问题不能为空", status="error", sources=[])
+
         chunks = _get_chunks()
-        hits = retrieve(req.question, chunks)
-        messages = build_prompt(req.question, hits)
+        hits = retrieve(question, chunks)
+        messages = build_prompt(question, hits)
 
         resp = client.chat.completions.create(
             model="deepseek-chat",
