@@ -70,10 +70,15 @@ def build_chunks():
 
 
 def retrieve(query, chunks, top_k=TOP_K):
-    """检索 TopK 片段；最高分低于阈值则视为无相关资料。返回 [(score, chunk), ...]。"""
+    """检索 TopK 片段；最高分低于阈值则视为无相关资料，不凑数。返回 [(score, chunk), ...]。"""
     qv = embed([query])[0]
     scored = [(cosine(qv, c["embedding"]), c) for c in chunks]
     scored.sort(key=lambda x: x[0], reverse=True)
+
+    # 最高分闸门：最相关片段都不达阈值，直接判无资料，不让低分段凑进 TopK
+    if not scored or scored[0][0] < SIM_THRESHOLD:
+        return []
+
     return [(score, c) for score, c in scored[:top_k] if score >= SIM_THRESHOLD]
 
 
