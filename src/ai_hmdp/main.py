@@ -36,7 +36,7 @@ def health():
 def chat(req: ChatRequest):
     try:
         resp = client.chat.completions.create(
-            model="deepseek-chat",
+            model="deepseek-v4-flash",
             messages=[{"role": "user", "content": req.message}],
         )
         reply = resp.choices[0].message.content
@@ -90,7 +90,7 @@ def ask(req: AskRequest):
         messages = build_prompt(question, hits)
 
         resp = client.chat.completions.create(
-            model="deepseek-chat",
+            model="deepseek-v4-flash",
             messages=messages,
         )
         reply = resp.choices[0].message.content
