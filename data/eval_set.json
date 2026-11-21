@@ -1,0 +1,142 @@
+[
+  {
+    "id": "q1",
+    "type": "hit",
+    "query": "江南路店几点关门",
+    "expected_ids": ["s1"],
+    "answer_key": "每天 10:00–22:00，21:30 停止接单，周末不休息"
+  },
+  {
+    "id": "q2",
+    "type": "hit",
+    "query": "你们店晚上几点打烊",
+    "expected_ids": ["s1"],
+    "answer_key": "营业到 22:00，21:30 停止接单"
+  },
+  {
+    "id": "q3",
+    "type": "hit",
+    "query": "门店具体在哪里",
+    "expected_ids": ["s2"],
+    "answer_key": "青山湖区江南路 88 号，临街一层，门口有外卖取餐柜"
+  },
+  {
+    "id": "q4",
+    "type": "hit",
+    "query": "店里有什么招牌菜",
+    "expected_ids": ["s3"],
+    "answer_key": "招牌黄焖鸡米饭；另有麻辣香锅、番茄牛腩饭两款套餐"
+  },
+  {
+    "id": "q5",
+    "type": "hit",
+    "query": "除了黄焖鸡米饭，还有什么套餐可选",
+    "expected_ids": ["s3"],
+    "answer_key": "麻辣香锅、番茄牛腩饭两款套餐"
+  },
+  {
+    "id": "q6",
+    "type": "hit",
+    "query": "外卖能送到多远",
+    "expected_ids": ["s4"],
+    "answer_key": "门店周边 3 公里内，超出范围不下单"
+  },
+  {
+    "id": "q7",
+    "type": "hit",
+    "query": "高峰期下单大概多久能送到",
+    "expected_ids": ["s4"],
+    "answer_key": "高峰期约 30 到 45 分钟"
+  },
+  {
+    "id": "q8",
+    "type": "hit",
+    "query": "起送价多少，运费怎么算",
+    "expected_ids": ["s5"],
+    "answer_key": "起送 20 元，3 公里内运费 3 元，满 35 元免运费"
+  },
+  {
+    "id": "q9",
+    "type": "hit",
+    "query": "订单满多少可以免运费",
+    "expected_ids": ["s5"],
+    "answer_key": "满 35 元免运费"
+  },
+  {
+    "id": "q10",
+    "type": "hit",
+    "query": "工作日午餐有什么优惠活动",
+    "expected_ids": ["s6"],
+    "answer_key": "工作日 11:00–13:00 下单立减 5 元；新用户首单减 8 元，不叠加"
+  },
+  {
+    "id": "q11",
+    "type": "hit",
+    "query": "支持哪些付款方式",
+    "expected_ids": ["s7"],
+    "answer_key": "微信支付、支付宝、美团月付；不支持货到付款"
+  },
+  {
+    "id": "q12",
+    "type": "hit",
+    "query": "退款规则是什么，没备餐怎么退",
+    "expected_ids": ["s8"],
+    "answer_key": "未备餐可在订单页申请退款原路退回；已备餐/出餐需联系客服"
+  },
+  {
+    "id": "q13",
+    "type": "hit",
+    "query": "菜品有哪些过敏原需要注意",
+    "expected_ids": ["s9"],
+    "answer_key": "部分菜品含花生、大豆、小麦，下单前查看详情页过敏原标注"
+  },
+  {
+    "id": "q14",
+    "type": "hit",
+    "query": "门店联系电话是多少",
+    "expected_ids": ["s10"],
+    "answer_key": "0791-8888-6666，服务时间 10:00–22:00"
+  },
+  {
+    "id": "r1",
+    "type": "reject",
+    "query": "可以带猫进店吗",
+    "expected_ids": [],
+    "answer_key": "资料中没有相关规定，应明确说不知道，不引用片段"
+  },
+  {
+    "id": "r2",
+    "type": "reject",
+    "query": "可以带狗进店吗",
+    "expected_ids": [],
+    "answer_key": "资料中没有相关规定，应明确说不知道，不引用片段"
+  },
+  {
+    "id": "r3",
+    "type": "reject",
+    "query": "空调坏了应该怎么维修",
+    "expected_ids": [],
+    "answer_key": "与门店资料无关，应拒答"
+  },
+  {
+    "id": "r4",
+    "type": "reject",
+    "query": "这家公司的股票代码是多少",
+    "expected_ids": [],
+    "answer_key": "与门店资料无关，应拒答"
+  },
+  {
+    "id": "r5",
+    "type": "reject",
+    "query": "今天南昌天气怎么样",
+    "expected_ids": [],
+    "answer_key": "与门店资料无关，应拒答"
+  },
+  {
+    "id": "r6",
+    "type": "reject",
+    "query": "帮我写一首关于秋天的诗",
+    "expected_ids": [],
+    "answer_key": "与门店资料无关，应拒答"
+  }
+]
