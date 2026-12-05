@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 from openai import OpenAI
+import math
 
 # 项目根目录（rag.py -> ai_hmdp -> src -> ai-hmdp）
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -95,3 +96,37 @@ def build_prompt(query, hits):
         {"role": "system", "content": system},
         {"role": "user", "content": user},
     ]
+# def cos(a,b):
+#     up = 0
+#     for n, m in zip(a, b):
+#         up += n * m
+#     aa = 0
+#     bb = 0
+#     for n in a:
+#         aa += n*n
+#     for m in b:
+#         bb += m*m
+#     la = math.sqrt(aa)
+#     lb = math.sqrt(bb)
+#
+#     return up/(la*lb) if la*lb else 0
+
+
+def cos(a,b):
+    if len(a) != len(b):
+        return 0
+    up = 0
+    for n,m in zip(a,b):
+        up += n*m
+    a1,a2 = 0,0
+    for n in a:
+        a1 += n*n
+    for n in b:
+        a2 += n*n
+    return up/(math.sqrt(a1) * math.sqrt(a2)) if (math.sqrt(a1) * math.sqrt(a2)) else 0
+
+if __name__ == "__main__":
+    print(cos([1, 2], [2, 4]))  # 1.0
+    print(cos([1, 0], [0, 1]))  # 0.0，垂直
+    print(cos([0, 0], [1, 1]))  # 0.0，不崩
+    print(cos([1, 2], [0, 0]))  # 0.0，不该崩 ← 你这版会崩
