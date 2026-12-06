@@ -2,8 +2,9 @@ import os
 import json
 import requests
 from dotenv import load_dotenv
-
+from pydantic import BaseModel, ValidationError
 load_dotenv()
+
 
 
 def ask(question: str) -> str:
@@ -29,6 +30,7 @@ def ask_json(question: str) -> dict:
     prompt = (
         "从用户的话里抽取订单信息，只返回 JSON，不要解释。"
         "字段：amount（数字）、remark（字符串）。"
+        "如果没有订单信息，返回空对象 {}"
         f"用户说：{question}"
     )
     try:
@@ -53,4 +55,18 @@ def ask_json(question: str) -> dict:
         print("模型返回的不是合法 JSON:", text[:200])
         raise RuntimeError("模型返回格式错误") from None
 
-print(ask_json("今天天气不错"))
+
+class OrderInfo(BaseModel):
+    amount: float
+    remark: str = ""
+
+def ask_order(question: str) -> OrderInfo:
+    data = ask_json(question)
+    try:
+        return OrderInfo(**data)
+    except ValidationError as e:
+        # 这里才是 e 存在的地方
+        for err in e.errors():
+            print(err["loc"][-1], err["type"], err["msg"])
+        raise RuntimeError("模型返回的字段不合法") from None
+
