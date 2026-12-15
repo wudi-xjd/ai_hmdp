@@ -13,3 +13,6 @@
 {"id": "e13", "query": "怎么同时实时更新商家订单信息", "expect": "kb10"}
 {"id": "e14", "query": "默认密码是什么", "expect": "kb03"}
 {"id": "e15", "query": "满减活动是怎么算的", "expect": "reject"}
+{"id": "e16", "query": "下单时怎么知道是谁下的单", "expect": "kb09"}
+{"id": "e17", "query": "支付回调为什么不加事务", "expect": "kb10"}
+{"id": "e18", "query": "菜品停售了还能删吗", "expect": "kb08"}
