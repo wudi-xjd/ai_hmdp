@@ -1,3 +1,5 @@
+import time
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from .call_api import ask_order

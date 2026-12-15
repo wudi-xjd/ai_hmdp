@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 from openai import OpenAI
 import math
+import os, json, requests
+
 
 # 项目根目录（rag.py -> ai_hmdp -> src -> ai-hmdp）
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -126,7 +128,4 @@ def cos(a,b):
     return up/(math.sqrt(a1) * math.sqrt(a2)) if (math.sqrt(a1) * math.sqrt(a2)) else 0
 
 if __name__ == "__main__":
-    print(cos([1, 2], [2, 4]))  # 1.0
-    print(cos([1, 0], [0, 1]))  # 0.0，垂直
-    print(cos([0, 0], [1, 1]))  # 0.0，不崩
-    print(cos([1, 2], [0, 0]))  # 0.0，不该崩 ← 你这版会崩
+    cos(1,2)

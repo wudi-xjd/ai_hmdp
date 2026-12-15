@@ -1,0 +1,15 @@
+{"id": "e01", "query": "员工登录密码怎么校验", "expect": "kb02"}
+{"id": "e02", "query": "退款流程怎么走", "expect": "reject"}
+{"id": "e03", "query": "拦截器为什么可以拦截校验", "expect": "kb01"}
+{"id": "e04", "query": "AOP填充干了什么", "expect": "kb06"}
+{"id": "e05", "query": "线程是怎么做到的", "expect": "kb05"}
+{"id": "e06", "query": "套餐怎么新增", "expect": "reject"}
+{"id": "e07", "query": "pagehelper怎么自动改sql", "expect": "kb04"}
+{"id": "e08", "query": "为什么新增菜品要事务回滚", "expect": "kb07"}
+{"id": "e09", "query": "菜品缓存 Redis 怎么用", "expect": "reject"}
+{"id": "e10", "query": "删菜品时怎么校验套餐关联", "expect": "kb08"}
+{"id": "e11", "query": "菜品图片上传流程", "expect": "reject"}
+{"id": "e12", "query": "订单状态和用户下单怎样实现", "expect": "kb09"}
+{"id": "e13", "query": "怎么同时实时更新商家订单信息", "expect": "kb10"}
+{"id": "e14", "query": "默认密码是什么", "expect": "kb03"}
+{"id": "e15", "query": "满减活动是怎么算的", "expect": "reject"}
