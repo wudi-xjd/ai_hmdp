@@ -1,27 +1,39 @@
 # ai-hmdp
 
-Python + FastAPI 的 AI 应用练习工程。从裸模型对话起步，逐步手写 RAG（检索增强生成），不依赖 LangChain 等框架。
+苍穹外卖项目知识库的 AI 应用层：**手写 RAG 问答** + **订单文本结构化解析**，FastAPI 暴露 HTTP 接口，可被 Java 后端调用。
+
+## 功能
+
+- **RAG 问答** `POST /ai/ask`：用 10 块苍穹外卖源码知识语料，bge-m3 向量 + 手写余弦检索 Top3 + 带引用回答 + 语料外拒答
+- **订单解析** `POST /ask`：从一句自然语言里抽取 `amount` / `remark`，JSON mode + pydantic 校验
+- **离线评测** `eval.py`：18 题（13 命中题 + 5 拒答题），输出 hit@3 / top1 / reject 三个指标
 
 ## 技术栈
 
-- Python 3.13 + [uv](https://docs.astral.sh/uv/) 环境管理
-- FastAPI + Uvicorn（HTTP 接口 + 自动文档 `/docs`）
-- openai SDK（OpenAI 兼容接口）
-- 对话模型：DeepSeek（OpenAI 兼容 `/chat/completions`）
-- 向量模型：硅基流动 SiliconFlow，`BAAI/bge-m3`（1024 维）
+- Python 3.13 + uv
+- FastAPI + Uvicorn
+- DeepSeek `deepseek-flash`（OpenAI 兼容 `/chat/completions`，支持 JSON mode）
+- 硅基流动 SiliconFlow `BAAI/bge-m3`（1024 维 embedding）
+- pydantic（模型输出校验）
+- RAG 链路**纯手写**：余弦相似度、检索、拼 prompt 均不依赖 LangChain 等框架
 
 ## 目录结构
 
 ```
 ai-hmdp/
 ├── data/
-│   └── corpus.json        # 私有语料（店铺 FAQ，10 条）
+│   ├── kb.jsonl            # 语料：10 块，每行 {id, title, text}
+│   └── eval.jsonl          # 评测集：18 题，每行 {id, query, expect}
 ├── src/ai_hmdp/
-│   ├── main.py            # FastAPI 路由：/chat 裸对话、/ask RAG
-│   └── rag.py            # 语料加载、切块、embedding、余弦检索、拼 prompt
-├── .env                   # 密钥（已 gitignore，不提交）
-└── pyproject.toml         # 依赖与工程配置
+│   ├── call_api.py         # ask / ask_json / ask_order（DeepSeek 调用 + 校验）
+│   ├── rag1.py             # load_kb / embed / cos / get_index / retrieve / build_prompt / answer
+│   ├── api.py              # FastAPI：GET /、POST /ask、POST /ai/ask
+│   └── eval.py             # 离线评测脚本
+├── .env                    # 密钥（.gitignore 已忽略，不提交）
+└── pyproject.toml
 ```
+
+> `main.py` / `rag.py` / `data/corpus.json` / `data/eval_set.json` 是 W1–W2 的旧版本，保留作对照，当前链路以 `rag1.py` + `kb.jsonl` 为准。
 
 ## 环境准备
 
@@ -31,7 +43,7 @@ ai-hmdp/
    uv sync
    ```
 
-2. 在项目根目录新建 `.env`，填入两个密钥（不要提交到 Git）：
+2. 在项目根目录建 `.env`（不要提交）：
 
    ```env
    DEEPSEEK_API_KEY=sk-你的deepseek-key
@@ -40,8 +52,9 @@ ai-hmdp/
 
 ## 启动
 
-```bash
-uv run uvicorn ai_hmdp.main:app --reload
+```powershell
+cd D:\ai-hmdp
+.\.venv\Scripts\python.exe -m uvicorn src.ai_hmdp.api:app --reload --port 8000
 ```
 
 - 接口文档：http://127.0.0.1:8000/docs
@@ -53,62 +66,84 @@ uv run uvicorn ai_hmdp.main:app --reload
 
 健康检查，返回 `{"status": "ok"}`。
 
-### `POST /chat`
+### `POST /ask`
 
-裸模型对话，不走检索。
+从用户的话里抽取订单信息。
 
 请求：
 
 ```json
-{ "message": "你好" }
+{ "question": "少辣，88.5 元" }
 ```
 
 响应：
 
 ```json
-{ "reply": "模型回复内容", "status": "ok" }
+{ "amount": 88.5, "remark": "少辣" }
 ```
 
-### `POST /ask`
+上游失败或模型输出不合法时返回 502。
 
-RAG 检索增强回答：先从语料里检索最相关的片段，再让模型依据资料回答并标注出处。
+### `POST /ai/ask`
+
+RAG 问答：检索 Top3 块 → 拼 prompt → 模型只根据资料回答并标引用编号。
 
 请求：
 
 ```json
-{ "question": "江南路店几点关门" }
+{ "question": "员工登录密码怎么校验" }
 ```
 
 响应：
 
 ```json
 {
-  "reply": "江南路店每天 22:00 关门，21:30 停止接单。[s1]",
-  "status": "ok",
-  "sources": [
-    { "id": "s1", "title": "江南路店营业时间", "score": 0.776 }
-  ]
+  "answer": "……先按用户名查员工……必须先 MD5 再比对……[kb02]",
+  "sources": ["kb02"]
 }
 ```
 
-`sources` 为空表示资料里没有相关内容，模型应拒答。
+- `sources` 只包含答案里**真正引用**的块 id
+- 语料外问题：`answer` 为「资料里没有相关内容」，`sources` 为 `[]`
+- 空问题：HTTP 400
+- 模型 / embedding 调用失败：HTTP 502
 
-## RAG 流程
+## RAG 链路
 
 ```
-语料 corpus.json
-  → 切块 chunk
-  → 批量 embedding 向量化（缓存）
-  → 问题单独向量化
-  → 手写余弦相似度排序，取 TopK，低于阈值过滤
-  → 命中片段编号 + 原文拼进 prompt
-  → DeepSeek 依据资料回答，标注引用编号
+data/kb.jsonl（10 块）
+  → embed(title + " " + text)，进程内缓存一次
+  → 问题 embed
+  → 手写余弦 cos → 排序取 Top3
+  → build_prompt：资料原文 + 规则（只答资料 / 没有就说没有 / 引用编号）
+  → DeepSeek（deepseek-flash）→ answer 带 [kbXX]
+  → 按编号过滤出 sources
 ```
 
-相似度用手写余弦（点积 / 模长乘积），当前 TopK=3、阈值 0.3（待评测集调优）。
+## 评测
 
-## 当前进度
+```powershell
+.\.venv\Scripts\python.exe src\ai_hmdp\eval.py
+```
 
-- [x] W1：裸对话接口、结构化输出（固定字段）、异常兜底（不崩 500）
-- [x] W2：手写 RAG v1——切块、embedding、向量检索、带引用回答、拒答雏形
-- [ ] W3：混合检索 / rerank、20 条评测集、命中率 / 引用准确率 / 拒答率统计
+当前结果（18 题：13 命中题 + 5 拒答题）：
+
+| 指标 | 结果 |
+|---|---|
+| hit@3 | 13/13 |
+| top1 | 12/13 |
+| reject | 5/5 |
+
+未解决：e13「怎么同时实时更新商家订单信息」top1 是 kb09（kb10 排第二，hit@3 通过）。
+
+## 与 Java 后端的联动
+
+`D:\develop\demooo8` 的 `GET /ai/rag?question=...` 调用本服务 `POST /ai/ask`，返回 `Result{code, data:{answer, sources}, msg}`，带 traceId 异常兜底。
+
+## 已知限制
+
+- 语料只有 10 块，覆盖面有限
+- 单路向量检索，没有关键词混合 / rerank
+- 检索结果没有阈值过滤，拒答靠 prompt 规则兜底
+- 每次进程启动后首次检索会 embed 全部语料（之后走缓存）
+- 评测集 18 题偏小，指标只代表当前语料

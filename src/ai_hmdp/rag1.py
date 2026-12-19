@@ -51,13 +51,6 @@ def cos(a,b):
         d += i*i
     return up/(math.sqrt(c) * math.sqrt(d)) if (math.sqrt(c) * math.sqrt(d)) else 0
 
-def retrieve(question, k=3):
-    blocks = load_kb()
-    vecs = embed([b["title"] + " " + b["text"] for b in blocks])  # 10 条
-    qv = embed([question])[0]                                     # 单个问题 → 取 [0]
-    scores = [cos(qv, v) for v in vecs]                           # 10 个相似度
-    order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
-    return [(blocks[i], scores[i]) for i in order]
 def build_prompt(question, hits):
     ctx = "\n\n".join(
         f"[{b['id']}] {b['title']}\n{b['text']}" for b, s in hits
