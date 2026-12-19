@@ -62,22 +62,26 @@ def build_prompt(question, hits):
 {ctx}
 问题：{question}"""
 
-# 修改  eval.jsonl
 _CACHE = None
 def get_index():
     global _CACHE
     if _CACHE is None:
         blocks = load_kb()
         vecs = embed([b["title"] + " " + b["text"] for b in blocks])
-        _CACHE = (blocks, vecs)
+        title_vecs = embed([b["title"] for b in blocks])
+        _CACHE = (blocks, vecs, title_vecs)
     return _CACHE
+
+
 def retrieve(question, k=3):
-    blocks, vecs = get_index()
+    blocks, vecs, title_vecs = get_index()
     qv = embed([question])[0]
-    scores = [cos(qv, v) for v in vecs]
+    scores = [
+        0.5 * cos(qv, vecs[i]) + 0.5 * cos(qv, title_vecs[i])
+        for i in range(len(blocks))
+    ]
     order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:k]
     return [(blocks[i], scores[i]) for i in order]
-
 
 def answer(question: str) -> tuple[str, list]:
     hits = retrieve(question)

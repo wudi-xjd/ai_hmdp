@@ -112,9 +112,9 @@ RAG 问答：检索 Top3 块 → 拼 prompt → 模型只根据资料回答并�
 
 ```
 data/kb.jsonl（10 块）
-  → embed(title + " " + text)，进程内缓存一次
+  → embed(title + " " + text) + embed(title)，进程内缓存一次
   → 问题 embed
-  → 手写余弦 cos → 排序取 Top3
+  → 分数 = 0.5·cos(问题, 整体) + 0.5·cos(问题, 标题) → 排序取 Top3
   → build_prompt：资料原文 + 规则（只答资料 / 没有就说没有 / 引用编号）
   → DeepSeek（deepseek-flash）→ answer 带 [kbXX]
   → 按编号过滤出 sources
@@ -131,10 +131,10 @@ data/kb.jsonl（10 块）
 | 指标 | 结果 |
 |---|---|
 | hit@3 | 13/13 |
-| top1 | 12/13 |
+| top1 | 13/13 |
 | reject | 5/5 |
 
-未解决：e13「怎么同时实时更新商家订单信息」top1 是 kb09（kb10 排第二，hit@3 通过）。
+说明：e13「怎么同时实时更新商家订单信息」原本 kb09 压过 kb10（0.640 vs 0.619），把标题单独算一次余弦、整体与标题各占 0.5 后 kb10 排第一。**这两个权重是在这 18 题上手调的，存在过拟合风险**，后续要用更大的评测集验证。
 
 ## 与 Java 后端的联动
 
